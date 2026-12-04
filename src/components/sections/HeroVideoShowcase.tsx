@@ -1,209 +1,166 @@
 'use client';
 
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { ensureGsapRegistered, gsap } from '@/lib/gsap';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { TiltVideoFrame } from '@/components/ui/TiltVideoFrame';
 import styles from './HeroVideoShowcase.module.scss';
 
-interface HeroVideoShowcaseProps {
-  /** Ref attached to the outer motion wrapper for scroll-linked scale/parallax */
-  motionRef?: React.Ref<HTMLDivElement>;
-}
-
-interface ClipSource {
+export interface HeroGalleryCard {
   id: string;
-  label: string;
+  number: string;
+  title: string;
   sources: string[];
+  slot: 'left' | 'center' | 'topRight' | 'farRight';
 }
 
-/**
- * Curated 9:16 video sequence.
- * Clip 0 uses `/videos/hero-portrait.mp4` as the temporary placeholder path
- * with `/videos/ai/video-01.mp4` as an immediate fallback.
- */
-const HERO_CLIPS: ClipSource[] = [
+export const HERO_GALLERY_CARDS: HeroGalleryCard[] = [
   {
-    id: 'clip-01',
-    label: 'Showcase reel 1',
-    sources: ['/videos/hero-portrait.mp4', '/videos/ai/video-01.mp4'],
-  },
-  {
-    id: 'clip-02',
-    label: 'Showcase reel 2',
+    id: 'card-01',
+    number: '01 / 04',
+    title: 'AI Motion Reel',
     sources: ['/videos/ai/video-02.mp4'],
+    slot: 'left',
   },
   {
-    id: 'clip-03',
-    label: 'Showcase reel 3',
+    id: 'card-02',
+    number: '02 / 04',
+    title: 'Featured Showcase',
+    sources: ['/videos/hero-portrait.mp4', '/videos/ai/video-01.mp4'],
+    slot: 'center',
+  },
+  {
+    id: 'card-03',
+    number: '03 / 04',
+    title: 'AI Visual Study',
     sources: ['/videos/ai/video-04.mp4'],
+    slot: 'topRight',
   },
   {
-    id: 'clip-04',
-    label: 'Showcase reel 4',
+    id: 'card-04',
+    number: '04 / 04',
+    title: 'AI Concept Reel',
     sources: ['/videos/ai/video-05.mp4'],
+    slot: 'farRight',
   },
 ];
 
-const CLIP_DURATION_MS = 6500;
+interface HeroVideoShowcaseProps {
+  activeIdx: number;
+  onSelectCard: (idx: number) => void;
+}
 
 export const HeroVideoShowcase = forwardRef<HTMLDivElement, HeroVideoShowcaseProps>(
-  function HeroVideoShowcase({ motionRef }, ref) {
-    const revealRef = useRef<HTMLDivElement>(null);
-    const scaleRef = useRef<HTMLDivElement>(null);
-    const layerRefs = useRef<[HTMLDivElement | null, HTMLDivElement | null]>([null, null]);
-    const videoRefs = useRef<[HTMLVideoElement | null, HTMLVideoElement | null]>([null, null]);
-
+  function HeroVideoShowcase({ activeIdx, onSelectCard }, ref) {
+    const galleryRef = useRef<HTMLDivElement>(null);
+    const cardWrapRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+    const glowRef = useRef<HTMLDivElement>(null);
+    const arcsRef = useRef<SVGSVGElement>(null);
     const isInViewRef = useRef(true);
-    const isTransitioningRef = useRef(false);
-
-    const [activeLayer, setActiveLayer] = useState<0 | 1>(0);
-    const [layerClips, setLayerClips] = useState<[number, number]>([0, 1]);
-    const [isHovered, setIsHovered] = useState(false);
     const reducedMotion = useReducedMotion();
 
-    const activeClipIdx = layerClips[activeLayer];
+    const [pausedMap, setPausedMap] = useState<Record<number, boolean>>({});
 
-    // 1. Cinematic Mask-Based Video Reveal Transition on initial mount
+    // Assign forwarded ref + internal galleryRef
+    const setRootRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        galleryRef.current = node;
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref]
+    );
+
+    // 1. Staggered 3D entrance + independent subtle floating motion + golden light reveal
     useEffect(() => {
-      const revealEl = revealRef.current;
-      const scaleEl = scaleRef.current;
-      if (!revealEl || !scaleEl) return;
-
-      if (reducedMotion) {
-        gsap.set(revealEl, { clipPath: 'inset(0% 0% 0% 0% round 12px)', opacity: 1 });
-        gsap.set(scaleEl, { scale: 1 });
-        return;
-      }
+      const gallery = galleryRef.current;
+      if (!gallery || reducedMotion) return;
 
       ensureGsapRegistered();
 
       const ctx = gsap.context(() => {
-        const tl = gsap.timeline({ delay: 0.1 });
+        const cards = cardWrapRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
 
-        tl.fromTo(
-          revealEl,
-          {
-            clipPath: 'inset(16% 6% 16% 6% round 16px)',
-            opacity: 0,
-          },
-          {
-            clipPath: 'inset(0% 0% 0% 0% round 12px)',
-            opacity: 1,
-            duration: 1.2,
-            ease: 'power4.out',
-            clearProps: 'clipPath,opacity',
-          },
-          0
-        ).fromTo(
-          scaleEl,
-          { scale: 1.06 },
-          {
-            scale: 1,
-            duration: 1.3,
-            ease: 'power3.out',
-            clearProps: 'transform',
-          },
-          0
-        );
-      });
+        if (glowRef.current) {
+          gsap.fromTo(
+            glowRef.current,
+            { opacity: 0, scale: 0.85 },
+            { opacity: 1, scale: 1, duration: 1.4, delay: 0.2, ease: 'power3.out' }
+          );
+        }
+
+        if (arcsRef.current) {
+          gsap.fromTo(
+            arcsRef.current,
+            { opacity: 0, rotate: -4 },
+            { opacity: 1, rotate: 0, duration: 1.5, delay: 0.25, ease: 'power3.out' }
+          );
+        }
+
+        // Staggered entrance with central featured card emphasized
+        cards.forEach((card, idx) => {
+          const isCenter = idx === 1;
+          gsap.fromTo(
+            card,
+            {
+              y: isCenter ? 46 : 34,
+              opacity: 0,
+              scale: isCenter ? 0.9 : 0.94,
+            },
+            {
+              y: 0,
+              opacity: 1,
+              scale: 1,
+              duration: isCenter ? 1.15 : 0.95,
+              delay: isCenter ? 0.12 : 0.22 + idx * 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              onComplete: () => {
+                // Independent, non-synchronized floating motion per card
+                const floatOffsets = [
+                  { y: -7, rot: -0.6, dur: 4.4 },
+                  { y: -9, rot: 0.4, dur: 5.1 },
+                  { y: -6, rot: 0.7, dur: 4.1 },
+                  { y: -8, rot: -0.5, dur: 4.8 },
+                ];
+                const cfg = floatOffsets[idx] ?? { y: -7, rot: 0.4, dur: 4.5 };
+                gsap.to(card, {
+                  y: cfg.y,
+                  rotation: cfg.rot,
+                  duration: cfg.dur,
+                  repeat: -1,
+                  yoyo: true,
+                  ease: 'sine.inOut',
+                });
+              },
+            }
+          );
+        });
+      }, galleryRef);
 
       return () => ctx.revert();
     }, [reducedMotion]);
 
-    // 2. Smooth dual-buffer transition to target clip index
-    const switchToClip = useCallback(
-      (targetClipIdx: number) => {
-        if (isTransitioningRef.current) return;
-        const currentClip = layerClips[activeLayer];
-        if (targetClipIdx === currentClip) return;
-
-        const nextLayer: 0 | 1 = activeLayer === 0 ? 1 : 0;
-        const outgoingEl = layerRefs.current[activeLayer];
-        const incomingEl = layerRefs.current[nextLayer];
-        const incomingVideo = videoRefs.current[nextLayer];
-
-        setLayerClips((prev) => {
-          const updated: [number, number] = [...prev] as [number, number];
-          updated[nextLayer] = targetClipIdx;
-          return updated;
-        });
-
-        if (incomingVideo) {
-          incomingVideo.currentTime = 0;
-          if (isInViewRef.current) {
-            incomingVideo.play().catch(() => {});
-          }
-        }
-
-        if (reducedMotion || !outgoingEl || !incomingEl) {
-          setActiveLayer(nextLayer);
-          return;
-        }
-
-        isTransitioningRef.current = true;
-        ensureGsapRegistered();
-
-        gsap.set(incomingEl, {
-          zIndex: 2,
-          opacity: 0,
-          scale: 1.03,
-          clipPath: 'inset(10% 0% 10% 0%)',
-        });
-        gsap.set(outgoingEl, { zIndex: 1 });
-
-        const tl = gsap.timeline({
-          onComplete: () => {
-            const outgoingVideo = videoRefs.current[activeLayer];
-            outgoingVideo?.pause();
-            gsap.set(outgoingEl, { opacity: 0, clearProps: 'zIndex' });
-            gsap.set(incomingEl, { clearProps: 'clipPath,transform,zIndex' });
-            setActiveLayer(nextLayer);
-            isTransitioningRef.current = false;
-          },
-        });
-
-        tl.to(
-          incomingEl,
-          {
-            opacity: 1,
-            scale: 1,
-            clipPath: 'inset(0% 0% 0% 0%)',
-            duration: 0.9,
-            ease: 'power3.inOut',
-          },
-          0
-        ).to(
-          outgoingEl,
-          {
-            opacity: 0,
-            duration: 0.75,
-            ease: 'power2.out',
-          },
-          0.1
-        );
-      },
-      [activeLayer, layerClips, reducedMotion]
-    );
-
-    // 3. Auto-cycle through clips while visible
+    // 2. Sync playback when activeIdx or paused state changes, and pause when offscreen
     useEffect(() => {
-      if (reducedMotion) return;
+      videoRefs.current.forEach((video, idx) => {
+        if (!video) return;
+        const shouldPlay = idx === activeIdx && !pausedMap[idx] && isInViewRef.current;
+        if (shouldPlay) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    }, [activeIdx, pausedMap]);
 
-      const timer = window.setInterval(() => {
-        if (!isInViewRef.current) return;
-        const nextIdx = (activeClipIdx + 1) % HERO_CLIPS.length;
-        switchToClip(nextIdx);
-      }, CLIP_DURATION_MS);
-
-      return () => window.clearInterval(timer);
-    }, [activeClipIdx, reducedMotion, switchToClip]);
-
-    // 4. Pause active video when scrolled out of view to save GPU/battery
     useEffect(() => {
-      const target = revealRef.current;
-      if (!target) return;
+      const gallery = galleryRef.current;
+      if (!gallery) return;
 
       const observer = new IntersectionObserver(
         (entries) => {
@@ -211,103 +168,188 @@ export const HeroVideoShowcase = forwardRef<HTMLDivElement, HeroVideoShowcasePro
           if (!entry) return;
           isInViewRef.current = entry.isIntersecting;
 
-          const activeVideo = videoRefs.current[activeLayer];
-          if (!activeVideo) return;
-
-          if (entry.isIntersecting) {
-            activeVideo.play().catch(() => {});
-          } else {
-            activeVideo.pause();
-          }
+          videoRefs.current.forEach((video, idx) => {
+            if (!video) return;
+            const shouldPlay = entry.isIntersecting && idx === activeIdx && !pausedMap[idx];
+            if (shouldPlay) {
+              video.play().catch(() => {});
+            } else {
+              video.pause();
+            }
+          });
         },
         { threshold: 0.1 }
       );
 
-      observer.observe(target);
+      observer.observe(gallery);
       return () => observer.disconnect();
-    }, [activeLayer]);
+    }, [activeIdx, pausedMap]);
+
+    const handleCardClick = (idx: number) => {
+      if (idx !== activeIdx) {
+        onSelectCard(idx);
+        setPausedMap((prev) => ({ ...prev, [idx]: false }));
+        return;
+      }
+
+      setPausedMap((prev) => ({ ...prev, [idx]: !prev[idx] }));
+    };
+
+    const handleCardHoverPlay = (idx: number, entering: boolean) => {
+      if (idx === activeIdx) return;
+      const video = videoRefs.current[idx];
+      if (!video) return;
+      if (entering) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
 
     return (
-      <div ref={ref} className={styles.showcaseRoot}>
-        {/* Subtle abstract background shape behind the 9:16 frame */}
-        <div
-          className={`${styles.abstractShape} ${isHovered ? styles.abstractShapeActive : ''}`}
+      <div ref={setRootRef} className={styles.galleryStage}>
+        {/* Warm champagne/golden studio glow */}
+        <div ref={glowRef} className={styles.goldenGlow} aria-hidden="true" />
+
+        {/* Subtle vertical architectural hairlines */}
+        <div className={styles.archLines} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+
+        {/* Thin illuminated curved orbital lines behind the cards */}
+        <svg
+          ref={arcsRef}
+          className={styles.orbitalArcs}
+          viewBox="0 0 800 640"
+          fill="none"
           aria-hidden="true"
-        />
-
-        {/* Outer wrapper owned by HeroSection's ScrollTrigger pin & scrub */}
-        <div
-          ref={motionRef}
-          className={styles.scrollMotionWrap}
-          onPointerEnter={() => setIsHovered(true)}
-          onPointerLeave={() => setIsHovered(false)}
         >
-          {/* Reusable 3D tilt + glare + floating shadow wrapper */}
-          <TiltVideoFrame className={styles.tiltHost}>
-            {/* Mask-based cinematic reveal wrapper */}
-            <div ref={revealRef} className={styles.revealMask}>
-              <div ref={scaleRef} className={styles.scaleInner}>
-                {([0, 1] as const).map((layerIdx) => {
-                  const clip = HERO_CLIPS[layerClips[layerIdx]] ?? HERO_CLIPS[0]!;
-                  const isActive = activeLayer === layerIdx;
+          <defs>
+            <linearGradient id="goldArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgba(232, 200, 142, 0)" />
+              <stop offset="48%" stopColor="rgba(232, 200, 142, 0.72)" />
+              <stop offset="100%" stopColor="rgba(232, 200, 142, 0)" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 140 520 C 210 210, 480 40, 760 175"
+            stroke="url(#goldArcGrad)"
+            strokeWidth="1.25"
+          />
+          <path
+            d="M 60 600 C 260 440, 520 355, 790 385"
+            stroke="url(#goldArcGrad)"
+            strokeWidth="1"
+            opacity="0.65"
+          />
+          <circle cx="430" cy="112" r="2.5" fill="#f3dfb6" opacity="0.85" />
+        </svg>
 
-                  return (
+        {/* 4 Floating 9:16 Video Cards */}
+        <div className={styles.cardsCluster}>
+          {HERO_GALLERY_CARDS.map((card, idx) => {
+            const total = HERO_GALLERY_CARDS.length;
+            const offset = (idx - activeIdx + total) % total;
+            const isActive = offset === 0;
+            const isPaused = Boolean(pausedMap[idx]);
+            const slotClass =
+              offset === 0
+                ? styles.slotCenter
+                : offset === 1
+                  ? styles.slotTopRight
+                  : offset === 2
+                    ? styles.slotFarRight
+                    : styles.slotLeft;
+
+            return (
+              <div
+                key={card.id}
+                className={`${styles.cardSlot} ${slotClass} ${
+                  isActive ? styles.cardSlotActive : ''
+                }`}
+                onMouseEnter={() => handleCardHoverPlay(idx, true)}
+                onMouseLeave={() => handleCardHoverPlay(idx, false)}
+              >
+                <div
+                  ref={(el) => {
+                    cardWrapRefs.current[idx] = el;
+                  }}
+                  className={styles.cardFloat}
+                >
+                  <TiltVideoFrame className={styles.tiltHost}>
                     <div
-                      key={layerIdx}
-                      ref={(el) => {
-                        layerRefs.current[layerIdx] = el;
-                      }}
-                      className={`${styles.videoLayer} ${
-                        isActive ? styles.videoLayerActive : styles.videoLayerStandby
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${card.title} (${card.number}) — ${
+                        isActive && !isPaused ? 'Pause' : 'Play'
                       }`}
+                      className={`${styles.videoCard} ${
+                        isActive ? styles.videoCardFeatured : ''
+                      }`}
+                      onClick={() => handleCardClick(idx)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleCardClick(idx);
+                        }
+                      }}
                     >
                       <video
-                        key={clip.id}
                         ref={(el) => {
-                          videoRefs.current[layerIdx] = el;
+                          videoRefs.current[idx] = el;
                         }}
-                        className={styles.video}
+                        className={styles.videoEl}
                         autoPlay={isActive}
                         muted
                         loop
                         playsInline
-                        preload={isActive ? 'metadata' : 'none'}
-                        aria-label={clip.label}
+                        preload={isActive ? 'auto' : 'metadata'}
+                        aria-label={card.title}
                       >
-                        {clip.sources.map((src) => (
+                        {card.sources.map((src) => (
                           <source key={src} src={src} type="video/mp4" />
                         ))}
                       </video>
+
+                      {/* Subtle dark vignette for legibility */}
+                      <div className={styles.cardVignette} aria-hidden="true" />
+
+                      {/* Center translucent play/pause badge */}
+                      <span
+                        className={`${styles.playBadge} ${
+                          isActive && !isPaused ? styles.playBadgePlaying : ''
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {isActive && !isPaused ? (
+                          <span className={styles.pauseBars}>
+                            <span />
+                            <span />
+                          </span>
+                        ) : (
+                          <span className={styles.playTriangle} />
+                        )}
+                      </span>
+
+                      {/* Card number & hairline progress bar */}
+                      <div className={styles.cardFooter}>
+                        <span className={styles.cardNumber}>{card.number}</span>
+                        <span className={styles.cardProgressTrack}>
+                          <span
+                            className={`${styles.cardProgressFill} ${
+                              isActive ? styles.cardProgressActive : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
                     </div>
-                  );
-                })}
+                  </TiltVideoFrame>
+                </div>
               </div>
-
-              {/* Minimal hairline clip indicator */}
-              <div className={styles.clipIndicator} role="tablist" aria-label="Hero video clips">
-                {HERO_CLIPS.map((clip, idx) => (
-                  <button
-                    key={clip.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeClipIdx === idx}
-                    aria-label={clip.label}
-                    className={`${styles.clipDot} ${
-                      activeClipIdx === idx ? styles.clipDotActive : ''
-                    }`}
-                    onClick={() => switchToClip(idx)}
-                  />
-                ))}
-              </div>
-            </div>
-          </TiltVideoFrame>
-        </div>
-
-        <div className={styles.exploreRow}>
-          <Link href="/ai-videos" className={styles.exploreBtn}>
-            <span>Explore More</span>
-            <span aria-hidden="true">→</span>
-          </Link>
+            );
+          })}
         </div>
       </div>
     );
