@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { ensureGsapRegistered, gsap } from '@/lib/gsap';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { MagneticButton } from '@/components/ui/MagneticButton';
@@ -203,6 +204,17 @@ export function ProjectsSection({ compactHome = false }: ProjectsSectionProps) {
             );
           })}
         </div>
+
+        {compactHome && (
+          <div className={styles.exploreProjectsRow}>
+            <MagneticButton>
+              <Link href="/projects" className={styles.exploreProjectsBtn}>
+                <span>Explore Projects</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </MagneticButton>
+          </div>
+        )}
       </div>
 
       <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />

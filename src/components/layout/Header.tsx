@@ -15,6 +15,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
+  { id: 'home', label: 'Home', href: '/' },
   { id: 'about', label: 'About me', href: '/about' },
   { id: 'projects', label: 'Projects', href: '/projects' },
   { id: 'services', label: 'Services', href: '/services' },
@@ -34,6 +35,10 @@ export function Header() {
 
   const navigateTarget = useCallback(
     (href: string) => {
+      if (href === '/' && pathname === '/') {
+        scrollTo('#hero', 0);
+        return;
+      }
       if (href.startsWith('/')) {
         router.push(href);
         return;
@@ -119,7 +124,11 @@ export function Header() {
                 aria-controls="mobile-navigation-overlay"
                 aria-label="Open navigation menu"
               >
-                Menu
+                <span className={styles.menuLines} aria-hidden="true">
+                  <span className={styles.menuLine} />
+                  <span className={styles.menuLine} />
+                  <span className={styles.menuLine} />
+                </span>
               </button>
             </MagneticButton>
           </div>

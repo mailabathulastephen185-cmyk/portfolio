@@ -24,34 +24,45 @@
 .brand {
   pointer-events: auto;
   font-family: var(--font-sans);
-  font-size: 1.15rem;
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--color-text);
-  padding: 0.45rem 0.9rem;
+  padding: 0.42rem 0.82rem;
   border-radius: 999px;
   background-color: rgba(240, 244, 241, 0.84);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(40, 40, 43, 0.08);
+  white-space: nowrap;
+
+  @include respond-up($bp-md) {
+    font-size: 1.15rem;
+    padding: 0.45rem 0.9rem;
+  }
 }
 
 .actions {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.45rem;
+
+  @include respond-up($bp-md) {
+    gap: 0.65rem;
+  }
 }
 
 .contactPill {
-  display: none;
+  display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 0.62rem 1.15rem;
+  padding: 0.54rem 0.88rem;
   border-radius: 999px;
   background-color: rgba(255, 255, 255, 0.92);
   color: var(--color-text);
@@ -60,7 +71,9 @@
   transition: transform 0.25s var(--ease-out-expo), background-color 0.2s ease;
 
   @include respond-up($bp-md) {
-    display: inline-flex;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    padding: 0.62rem 1.15rem;
   }
 
   &:hover {
@@ -72,18 +85,38 @@
 .menuButton {
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.62rem 1.25rem;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 34px;
+  padding: 0.54rem 0.85rem;
   border-radius: 999px;
   background-color: var(--color-bg-dark);
   color: var(--color-text-inverse);
   transition: transform 0.25s var(--ease-out-expo), opacity 0.2s ease;
 
+  @include respond-up($bp-md) {
+    min-width: 48px;
+    min-height: 38px;
+    padding: 0.62rem 1.05rem;
+  }
+
   &:hover {
     transform: translateY(-1px);
   }
+}
+
+.menuLines {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 18px;
+}
+
+.menuLine {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  border-radius: 999px;
+  background-color: currentColor;
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { servicesPageData } from '@/data/servicesPage';
-import { BlurFocusWords, ScrambleText, SplitChars, registerServicesGsap } from './ServicesTextEffects';
+import { BlurFocusWords, SplitChars, registerServicesGsap } from './ServicesTextEffects';
 import styles from './ServicesHero.module.scss';
 
 export function ServicesHero() {
@@ -65,11 +65,6 @@ export function ServicesHero() {
       </div>
 
       <div ref={contentRef} className={styles.inner}>
-        <div className={styles.metaBar}>
-          <ScrambleText text={servicesPageData.hero.eyebrow} className={styles.eyebrow} />
-          <span className={styles.indexTag}>{servicesPageData.hero.indexLabel}</span>
-        </div>
-
         <div className={styles.headlineWrap}>
           <SplitChars
             text={servicesPageData.hero.headlineLine1}

@@ -105,6 +105,13 @@
   filter: none;
 }
 
+.tiltHost {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  border-radius: 18px;
+}
+
 .videoFrame {
   position: relative;
   display: inline-flex;
@@ -114,7 +121,6 @@
   border-radius: 18px;
   overflow: hidden;
   background-color: #141418;
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
 
   &:hover .videoControls,
   &:focus-within .videoControls {

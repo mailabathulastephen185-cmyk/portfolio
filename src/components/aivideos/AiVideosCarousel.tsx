@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ensureGsapRegistered, gsap } from '@/lib/gsap';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { TiltVideoFrame } from '@/components/ui/TiltVideoFrame';
 import { aiVideosData } from '@/data/aiVideos';
 import styles from './AiVideosCarousel.module.scss';
 
@@ -203,58 +204,63 @@ export function AiVideosCarousel() {
                 }
               }}
             >
-              <div
-                className={`${styles.videoFrame} ${
-                  isCenter && touchControlsVisible ? styles.controlsTouchOpen : ''
-                }`}
+              <TiltVideoFrame
+                className={styles.tiltHost}
+                disabled={!isVisible || item.videoSrc.isPlaceholder}
               >
-                {!item.videoSrc.isPlaceholder ? (
-                  <video
-                    ref={(el) => {
-                      videoRefs.current[idx] = el;
-                    }}
-                    src={item.videoSrc.value}
-                    playsInline
-                    loop
-                    preload="auto"
-                    className={styles.videoEl}
-                  />
-                ) : (
-                  <div className={styles.placeholderBox}>
-                    <span className={styles.placeholderIdx}>{item.index}</span>
-                    <span className={styles.placeholderLabel}>
-                      Awaiting Video ({item.videoSrc.value})
-                    </span>
-                  </div>
-                )}
+                <div
+                  className={`${styles.videoFrame} ${
+                    isCenter && touchControlsVisible ? styles.controlsTouchOpen : ''
+                  }`}
+                >
+                  {!item.videoSrc.isPlaceholder ? (
+                    <video
+                      ref={(el) => {
+                        videoRefs.current[idx] = el;
+                      }}
+                      src={item.videoSrc.value}
+                      playsInline
+                      loop
+                      preload="auto"
+                      className={styles.videoEl}
+                    />
+                  ) : (
+                    <div className={styles.placeholderBox}>
+                      <span className={styles.placeholderIdx}>{item.index}</span>
+                      <span className={styles.placeholderLabel}>
+                        Awaiting Video ({item.videoSrc.value})
+                      </span>
+                    </div>
+                  )}
 
-                {isCenter && !item.videoSrc.isPlaceholder && (
-                  <div className={styles.videoControls}>
-                    <button
-                      type="button"
-                      className={styles.ctrlPill}
-                      aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsPlaying((p) => !p);
-                      }}
-                    >
-                      {isPlaying ? 'Pause' : 'Play'}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.ctrlPill}
-                      aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsMuted((m) => !m);
-                      }}
-                    >
-                      {isMuted ? 'Unmute' : 'Mute'}
-                    </button>
-                  </div>
-                )}
-              </div>
+                  {isCenter && !item.videoSrc.isPlaceholder && (
+                    <div className={styles.videoControls}>
+                      <button
+                        type="button"
+                        className={styles.ctrlPill}
+                        aria-label={isPlaying ? 'Pause video' : 'Play video'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsPlaying((p) => !p);
+                        }}
+                      >
+                        {isPlaying ? 'Pause' : 'Play'}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.ctrlPill}
+                        aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsMuted((m) => !m);
+                        }}
+                      >
+                        {isMuted ? 'Unmute' : 'Mute'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </TiltVideoFrame>
 
               {isCenter && (
                 <div className={styles.cardMeta}>
