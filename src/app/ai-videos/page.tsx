@@ -3,7 +3,7 @@ import { AiVideosCarousel } from '@/components/aivideos/AiVideosCarousel';
 import { AiVideosCtaSection } from '@/components/aivideos/AiVideosCtaSection';
 
 export const metadata: Metadata = {
-  title: 'AI Videos — Stephen Mailabathula',
+  title: 'AI ADS Videos — Stephen Mailabathula',
   description:
     'Horizontal center-focused AI video showcase by Stephen Mailabathula.',
 };

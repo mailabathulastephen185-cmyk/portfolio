@@ -19,7 +19,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'about', label: 'About me', href: '/about' },
   { id: 'projects', label: 'Projects', href: '/projects' },
   { id: 'services', label: 'Services', href: '/services' },
-  { id: 'ai-videos', label: 'AI Videos', href: '/ai-videos' },
+  { id: 'ai-videos', label: 'AI ADS Videos', href: '/ai-videos' },
   { id: 'certificates', label: 'Certificates', href: '/certificates' },
 
 ];

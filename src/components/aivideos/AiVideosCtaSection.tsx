@@ -101,6 +101,7 @@ export function AiVideosCtaSection() {
 
   return (
     <section
+      id="ai-videos-cta"
       ref={sectionRef}
       className={styles.section}
       aria-labelledby="ai-videos-cta-heading"
