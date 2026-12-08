@@ -17,12 +17,38 @@ const BIO_TEXT =
   'I’m a passionate front-end developer based in Mumbai with a strong eye for design. Dedicated to crafting seamless user experiences, I specialize in bringing web applications to life using clean, efficient code.';
 const BIO_WORDS = BIO_TEXT.split(' ');
 
+function MaskedWords({ text, attr }: { text: string; attr: 'bio' | 'quote' | 'detail' }) {
+  const words = text.split(' ');
+  const dataAttr =
+    attr === 'bio'
+      ? { 'data-bio-word': true }
+      : attr === 'detail'
+        ? { 'data-detail-word': true }
+        : { 'data-quote-word': true };
+
+  return (
+    <>
+      {words.map((word, index) => (
+        <span key={`${word}-${index}`} className={styles.quoteWordGroup} aria-hidden="true">
+          <span className={styles.quoteMask}>
+            <span {...dataAttr} className={styles.quoteWord}>
+              {word}
+            </span>
+          </span>
+          {index < words.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function AboutEducationSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const portraitTileRef = useRef<HTMLDivElement>(null);
   const portraitImgRef = useRef<HTMLImageElement>(null);
   const bioRef = useRef<HTMLParagraphElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
   const quoteRef = useRef<HTMLParagraphElement>(null);
   const reducedMotion = useReducedMotion();
 
@@ -91,9 +117,10 @@ export function AboutEducationSection() {
         );
       }
 
-      // Word-by-word masked reveals (bio below portrait & centered right-column quote)
-      const maskedBlocks: Array<{ container: HTMLParagraphElement | null; selector: string }> = [
+      // Word-by-word masked reveals (bio, right-column profile details, & quote)
+      const maskedBlocks: Array<{ container: HTMLElement | null; selector: string }> = [
         { container: bioRef.current, selector: '[data-bio-word]' },
+        { container: detailsRef.current, selector: '[data-detail-word]' },
         { container: quoteRef.current, selector: '[data-quote-word]' },
       ];
 
@@ -180,8 +207,50 @@ export function AboutEducationSection() {
             </div>
           </div>
 
-          {/* Right Column: Centered Editorial Masked Quote */}
+          {/* Right Column: Profile Summary + Editorial Masked Quote */}
           <div className={styles.detailsCol}>
+            <div ref={detailsRef} className={styles.editorialDetails}>
+              <h3
+                className={styles.detailHeading}
+                aria-label="Developer & Technology Enthusiast"
+              >
+                <MaskedWords text="Developer & Technology Enthusiast" attr="detail" />
+              </h3>
+
+              <div className={styles.detailGroup}>
+                <span className={styles.detailLabel} aria-label="SPECIALIZATION">
+                  <MaskedWords text="SPECIALIZATION" attr="detail" />
+                </span>
+                <p
+                  className={styles.detailValue}
+                  aria-label="Building Modern Websites & Intelligent Automation Systems"
+                >
+                  <MaskedWords
+                    text="Building Modern Websites & Intelligent Automation Systems"
+                    attr="detail"
+                  />
+                </p>
+              </div>
+
+              <div className={styles.detailGroup}>
+                <span className={styles.detailLabel} aria-label="ACADEMIC BACKGROUND">
+                  <MaskedWords text="ACADEMIC BACKGROUND" attr="detail" />
+                </span>
+                <p
+                  className={styles.detailValue}
+                  aria-label="Bachelor of Science in Computer Science"
+                >
+                  <MaskedWords text="Bachelor of Science in Computer Science" attr="detail" />
+                </p>
+                <p
+                  className={styles.detailSubValue}
+                  aria-label="Third-Year Undergraduate Student"
+                >
+                  <MaskedWords text="Third-Year Undergraduate Student" attr="detail" />
+                </p>
+              </div>
+            </div>
+
             <blockquote className={styles.editorialQuoteWrap}>
               <p ref={quoteRef} className={styles.editorialQuote} aria-label={EDITORIAL_QUOTE}>
                 {EDITORIAL_QUOTE_WORDS.map((word, index) => (
