@@ -22,15 +22,26 @@
 .panel {
   position: relative;
   width: 100%;
-  max-height: 92dvh;
+  height: 100dvh;
+  max-height: 100dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  --drawer-scroll: 0;
   background-color: var(--color-bg, #f4f4f2);
   color: var(--color-text, #141416);
-  border-radius: 0 0 24px 24px;
+  border-radius: 0;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
   clip-path: inset(0% 0% 100% 0%);
-  padding: clamp(1.5rem, 3.5vw, 3rem) var(--container-pad, 24px) clamp(2rem, 4vw, 3.5rem);
+  padding: clamp(1.5rem, 3.5vw, 3rem) var(--container-pad, 24px) clamp(2.5rem, 5vw, 3.5rem);
+
+  @include respond-up($bp-lg) {
+    height: auto;
+    max-height: 92dvh;
+    border-radius: 0 0 24px 24px;
+  }
 }
 
 .inner {
@@ -42,12 +53,42 @@
 }
 
 .topBar {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--color-border, rgba(20, 20, 22, 0.12));
+
+  @include respond-down($bp-lg) {
+    position: sticky;
+    top: calc(clamp(1.5rem, 3.5vw, 3rem) * -1);
+    z-index: 3;
+    background-color: var(--color-bg, #f4f4f2);
+    padding-top: 0.75rem;
+    margin-top: -0.75rem;
+    transition: box-shadow 0.25s ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background-color: var(--color-text, #141416);
+      transform-origin: left center;
+      transform: scaleX(var(--drawer-scroll, 0));
+      transition: transform 0.1s linear;
+    }
+  }
+}
+
+.panel[data-scrolled='true'] .topBar {
+  @include respond-down($bp-lg) {
+    box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.22);
+  }
 }
 
 .eyebrow {

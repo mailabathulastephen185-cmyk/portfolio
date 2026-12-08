@@ -67,6 +67,25 @@ export function GetInTouchDrawer({ isOpen, onClose }: GetInTouchDrawerProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
+  // Mobile scroll progress & sticky header feedback inside the drawer
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || !isOpen) return;
+
+    const updateScrollState = () => {
+      const maxScroll = Math.max(1, panel.scrollHeight - panel.clientHeight);
+      const progress = Math.min(1, Math.max(0, panel.scrollTop / maxScroll));
+      panel.style.setProperty('--drawer-scroll', progress.toFixed(3));
+      panel.dataset.scrolled = panel.scrollTop > 8 ? 'true' : 'false';
+    };
+
+    updateScrollState();
+    panel.addEventListener('scroll', updateScrollState, { passive: true });
+    return () => {
+      panel.removeEventListener('scroll', updateScrollState);
+    };
+  }, [isOpen]);
+
   // Top-to-bottom GSAP reveal animation
   useEffect(() => {
     const panel = panelRef.current;
@@ -212,7 +231,7 @@ export function GetInTouchDrawer({ isOpen, onClose }: GetInTouchDrawerProps) {
     >
       <div ref={backdropRef} className={styles.backdrop} onClick={onClose} />
 
-      <div ref={panelRef} className={styles.panel}>
+      <div ref={panelRef} className={styles.panel} data-lenis-prevent>
         <div className={styles.inner}>
           <div className={styles.topBar} data-drawer-item>
             <div>
